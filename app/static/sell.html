@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your fitting room link</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="sell">
+<header class="top">
+  <div>
+    <h1>Create your fitting room link</h1>
+    <p class="tag">For sellers on Instagram and WhatsApp. No website needed.</p>
+  </div>
+  <a class="seller-link" href="/">See the demo shop →</a>
+</header>
+<main>
+  <form class="card" id="f">
+    <label>Shop name <input type="text" name="name" required maxlength="60" placeholder="e.g. Meera's Kurtis"></label>
+    <label>Product photos (one garment per photo, up to 24)
+      <input type="file" id="files" accept="image/jpeg,image/png" multiple required></label>
+    <p class="muted">Give each item a clear name, like "Cotton A-line kurti" or "Black denim jacket".
+      The try-on engine uses it to place the garment correctly.</p>
+    <div class="rows" id="rows"></div>
+    <button class="primary" type="submit">Create link</button>
+  </form>
+  <div class="card share" id="share" hidden>
+    <h2>Your link is ready</h2>
+    <p class="muted">Share it in your Instagram bio, stories or WhatsApp catalogue.</p>
+    <input id="link" readonly>
+    <p><a id="open" href="#">Open it →</a></p>
+  </div>
+</main>
+<script>
+const rows = document.getElementById("rows");
+document.getElementById("files").addEventListener("change", (e) => {
+  rows.innerHTML = "";
+  [...e.target.files].slice(0, 24).forEach((f, i) => {
+    const d = document.createElement("div");
+    d.className = "prow";
+    const img = document.createElement("img"); img.src = URL.createObjectURL(f); img.alt = "";
+    const inp = document.createElement("input"); inp.type = "text"; inp.required = true; inp.maxLength = 120;
+    inp.placeholder = "Item name, e.g. Floral cotton kurti"; inp.name = "titles";
+    d.append(img, inp); rows.append(d);
+  });
+});
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append("name", e.target.name.value);
+  [...document.getElementById("files").files].slice(0, 24).forEach((f) => fd.append("files", f));
+  rows.querySelectorAll("input").forEach((i) => fd.append("titles", i.value));
+  const r = await fetch("/api/catalog", { method: "POST", body: fd });
+  const out = await r.json();
+  if (!r.ok) { alert(out.detail || "Something went wrong"); return; }
+  const url = location.origin + out.url;
+  document.getElementById("link").value = url;
+  document.getElementById("open").href = url;
+  document.getElementById("share").hidden = false;
+});
+</script>
+</body>
+</html>

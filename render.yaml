@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fitting-room-link
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/catalog/demo
+    envVars:
+      - key: CLOTHSY_API_KEY
+        sync: false        # entered by the owner in Render's dashboard, never stored in the repo
+      - key: FRL_DAILY_CAP
+        value: "40"

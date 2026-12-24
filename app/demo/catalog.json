@@ -1,0 +1,53 @@
+{
+ "name": "Demo Boutique",
+ "items": [
+  {
+   "id": "item00",
+   "title": "White cotton crew-neck t-shirt",
+   "file": "item00.jpg",
+   "credit": "https://www.pexels.com/photo/12039633/"
+  },
+  {
+   "id": "item01",
+   "title": "Orange cotton t-shirt",
+   "file": "item01.jpg",
+   "credit": "https://www.pexels.com/photo/8148577/"
+  },
+  {
+   "id": "item02",
+   "title": "Pink oversized t-shirt",
+   "file": "item02.jpg",
+   "credit": "https://www.pexels.com/photo/9558761/"
+  },
+  {
+   "id": "item03",
+   "title": "Sage green button-down shirt",
+   "file": "item03.jpg",
+   "credit": "https://www.pexels.com/photo/9594952/"
+  },
+  {
+   "id": "item04",
+   "title": "Dusty rose hoodie",
+   "file": "item04.jpg",
+   "credit": "https://www.pexels.com/photo/6786666/"
+  },
+  {
+   "id": "item05",
+   "title": "Yellow sleeveless shirt dress",
+   "file": "item05.jpg",
+   "credit": "https://www.pexels.com/photo/39457811/"
+  },
+  {
+   "id": "item06",
+   "title": "Olive green summer dress with rope belt",
+   "file": "item06.jpg",
+   "credit": "https://www.pexels.com/photo/39457809/"
+  },
+  {
+   "id": "item07",
+   "title": "Yellow embroidered cotton kurta",
+   "file": "item07.jpg",
+   "credit": "https://www.pexels.com/photo/8771006/"
+  }
+ ]
+}

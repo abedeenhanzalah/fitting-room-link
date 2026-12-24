@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitting Room Link</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="shop-name">Fitting Room</h1>
+    <p class="tag">Add one photo, then tap anything to see it on you.</p>
+  </div>
+  <a class="seller-link" href="/sell">I'm a seller →</a>
+</header>
+
+<main>
+  <section class="card me" id="me">
+    <h2>1. Your photo</h2>
+    <p class="muted">Best results: full-length, facing the camera, good light, plain background.</p>
+    <label class="consent"><input type="checkbox" id="consent">
+      I'm an adult and agree to my photo being processed for this try-on.</label>
+    <label class="file-btn">
+      <input type="file" id="photo" accept="image/jpeg,image/png" capture="user" hidden>
+      <span>Choose photo</span>
+    </label>
+    <div id="me-preview" class="me-preview" hidden>
+      <img id="me-img" alt="Your photo">
+      <ul id="checks" class="checks"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Tap to try on</h2>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>
+  <span id="stats"></span>
+  <span class="muted">Try-ons are AI-generated previews. Fit, colour and drape may differ. Your photo is sent to Clothsy AI to make the try-on. We forget it within about an hour; Clothsy deletes it within 35 days.</span>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
