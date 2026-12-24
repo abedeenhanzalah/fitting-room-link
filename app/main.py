@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import secrets
@@ -35,6 +36,7 @@ KEY = load_key()
 api = Clothsy(KEY) if KEY else None
 MODE = "live" if api else "mock"
 
+log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="Fitting Room Link")
 app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
 
@@ -219,10 +221,13 @@ async def _run_live(tid: str, gbytes: bytes):
                         continue
                     raise
             t["remote"] = out["id"]
-            while out.get("status") not in ("success", "failed") and time.time() < deadline:
+            # A replayed start answers "success" WITHOUT resultUrl, so read the try-on until the link is there.
+            if out.get("status") == "success" and not out.get("resultUrl"):
+                out = await api.get(t["remote"])
+            while not (out.get("status") == "failed" or out.get("resultUrl")) and time.time() < deadline:
                 await asyncio.sleep(POLL_WAIT)
                 out = await api.get(t["remote"])
-            if out.get("status") == "success":
+            if out.get("resultUrl"):
                 t.update(status="success", result=out["resultUrl"])
                 latencies.append(time.time() - t["t0"])
             elif out.get("status") == "failed":
@@ -235,6 +240,7 @@ async def _run_live(tid: str, gbytes: bytes):
                    "GARMENT_REJECTED": "This item can't be tried on virtually."}.get(e.code, e.message or e.code)
             t.update(status="failed", msg=msg)
         except Exception:  # noqa: BLE001
+            log.exception("try-on failed unexpectedly")
             t.update(status="failed", msg="Something went wrong. Please try again.")
 
 

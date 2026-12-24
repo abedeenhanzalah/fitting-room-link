@@ -60,3 +60,21 @@ def test_visitor_and_daily_caps():
     assert asyncio.run(run(cap=3))[1] == [200] * 4 + [429] * 2
     main.PER_VISITOR, main.DAILY_CAP = 99, 2
     assert asyncio.run(run(cap=3))[1] == [200] * 2 + [429] * 4
+
+def test_replayed_tryon_without_link_still_shows_result():
+    """After a restart, Clothsy recognises the pair and replies "success" with no resultUrl."""
+    async def go():
+        fake = main.api = Fake(3)
+        async def replay(p, g, title, key):
+            fake.jobs[key] = 0
+            return {"id": key, "status": "success", "pollUrl": "/x"}
+        fake.start = replay
+        main.PER_VISITOR, main.DAILY_CAP = 99, 99
+        main.INFLIGHT = asyncio.Semaphore(3); main.tryons.clear(); main.starts.clear()
+        main.persons["p"] = {"jpeg": b"", "img_id": "i", "ts": time.time()}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://t") as c:
+            tid = (await c.post("/api/tryon", json={"pid": "p", "item": "item00"})).json()["tid"]
+            await asyncio.sleep(0.2)
+            return (await c.get(f"/api/tryon/{tid}")).json()
+    r = asyncio.run(go())
+    assert (r["status"], r["result"]) == ("success", "u")
