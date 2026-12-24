@@ -202,6 +202,7 @@ INFLIGHT = asyncio.Semaphore(int(os.environ.get("FRL_MAX_INFLIGHT", "3")))
 
 
 async def _run_live(tid: str, gbytes: bytes):
+    global cache_hits
     t = tryons[tid]
     img_id = persons[t["pid"]]["img_id"]
     async with INFLIGHT:
@@ -222,14 +223,20 @@ async def _run_live(tid: str, gbytes: bytes):
                     raise
             t["remote"] = out["id"]
             # A replayed start answers "success" WITHOUT resultUrl, so read the try-on until the link is there.
-            if out.get("status") == "success" and not out.get("resultUrl"):
+            # It was made earlier, so it is a repeat: never count it as a try-on time.
+            replayed = out.get("status") == "success"
+            if replayed and not out.get("resultUrl"):
                 out = await api.get(t["remote"])
             while not (out.get("status") == "failed" or out.get("resultUrl")) and time.time() < deadline:
                 await asyncio.sleep(POLL_WAIT)
                 out = await api.get(t["remote"])
             if out.get("resultUrl"):
                 t.update(status="success", result=out["resultUrl"])
-                latencies.append(time.time() - t["t0"])
+                if replayed:
+                    t["replayed"] = True
+                    cache_hits += 1
+                else:
+                    latencies.append(time.time() - t["t0"])
             elif out.get("status") == "failed":
                 t.update(status="failed", msg=out.get("message") or "Try-on did not finish. No credit was used.")
             else:
@@ -249,7 +256,8 @@ async def poll_tryon(tid: str):
     t = tryons.get(tid)
     if not t:
         raise HTTPException(404)
-    return {"status": t["status"], "result": t["result"], "msg": t["msg"], "elapsed": round(time.time() - t["t0"], 1)}
+    return {"status": t["status"], "result": t["result"], "msg": t["msg"], "replayed": t.get("replayed", False),
+            "elapsed": round(time.time() - t["t0"], 1)}
 
 
 @app.get("/api/mock/{tid}.jpg")

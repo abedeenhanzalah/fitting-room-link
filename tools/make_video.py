@@ -1,6 +1,6 @@
 """Record the demo video by driving the real app in headless Edge (Chrome DevTools Protocol).
 
-usage: python tools/make_video.py BASE_URL OUT_DIR
+usage: python tools/make_video.py BASE_URL OUT_DIR [SCENE ...]
 Costs 2 try-on credits the first time (later runs within 24 h reuse them, so timings would not be real).
 Waiting time is sped up on screen, with a visible label; the app's own timer shows the real seconds.
 """
@@ -10,7 +10,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 BASE, OUT = sys.argv[1].rstrip("/"), os.path.abspath(sys.argv[2])
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-WORK = os.path.join(OUT, "work"); shutil.rmtree(WORK, ignore_errors=True); os.makedirs(WORK)
+WORK = os.path.join(OUT, "work"); ONLY = sys.argv[3:]           # e.g. "sell": re-record just these scenes and reuse the other clips
+if not ONLY: shutil.rmtree(WORK, ignore_errors=True)
+os.makedirs(WORK, exist_ok=True)
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 EDGE = next(p for p in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
                         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe") if os.path.exists(p))
@@ -138,7 +140,8 @@ async def record():
             await photo(man, "Ready"); await b.js("window.scrollTo({top:document.querySelector('#grid').offsetTop-12,behavior:'smooth'})"); await asyncio.sleep(1)
             await b.click(card_js(2) + ".querySelector('.try')"); await b.until(card_js(2) + ".querySelector('.note').textContent"); await asyncio.sleep(2)
             info["again"] = await b.js(card_js(2) + ".querySelector('.note').textContent")
-        for n, c in (("sell", sell), ("check", check), ("try", tap), ("again", again)): await scene(n, c())
+        for n, c in (("sell", sell), ("check", check), ("try", tap), ("again", again)):
+            if not ONLY or n in ONLY: await scene(n, c())
     finally:
         b.proc.terminate()
     return b, info
@@ -162,6 +165,8 @@ def main():
               "end": card("end", "See it on you, before you buy", ["Photo uploaded once, reused for every item", "Garment title sent with every request", "Bursts queue; repeats are free"], "github.com/abedeenhanzalah/fitting-room-link   ·   Photos: Pexels")}
     segs, total = [], 0
     for name in ("title", "sell", "check", "try", "again", "more", "end"):
+        if ONLY and name not in ONLY:
+            segs.append(os.path.join(WORK, name + ".mp4")); continue
         wav, secs = tts(name)
         src, vis = (["-loop", "1", "-i", stills[name]], 0) if name in stills else clip(b, name)
         dur = max(secs + 0.6, vis); total += dur; out = os.path.join(WORK, name + ".mp4")
@@ -172,6 +177,6 @@ def main():
     lst = os.path.join(WORK, "all.txt"); open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
     final = os.path.join(OUT, "fitting_room_demo.mp4")
     subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", final], check=True)
-    print(json.dumps(info, indent=1)); print(final, f"{total:.0f}s", "OK" if 60 <= total <= 180 else "OUTSIDE 1-3 min")
+    print(json.dumps(info, indent=1)); print(final, f"{total:.0f}s", "(re-recorded scenes only)" if ONLY else "OK" if 60 <= total <= 180 else "OUTSIDE 1-3 min")
 
 main()

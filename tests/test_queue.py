@@ -76,5 +76,7 @@ def test_replayed_tryon_without_link_still_shows_result():
             tid = (await c.post("/api/tryon", json={"pid": "p", "item": "item00"})).json()["tid"]
             await asyncio.sleep(0.2)
             return (await c.get(f"/api/tryon/{tid}")).json()
+    main.latencies.clear()
     r = asyncio.run(go())
-    assert (r["status"], r["result"]) == ("success", "u")
+    assert (r["status"], r["result"], r["replayed"]) == ("success", "u", True)
+    assert main.latencies == []          # a repeat must not flatter the published try-on time

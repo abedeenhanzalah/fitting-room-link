@@ -89,7 +89,7 @@ async function runTryOn(card) {
     res.hidden = false; card.querySelector(".product").hidden = true;
     card.querySelector(".flip").hidden = false; card.querySelector(".flip").textContent = "Show product";
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    note.textContent = `AI-generated try-on${start.cached ? " (instant: already made for this photo)" : ` in ${secs} s`}. The real fit may differ.`;
+    note.textContent = `AI-generated try-on${start.cached || st.replayed ? " (instant: already made for this photo)" : ` in ${secs} s`}. The real fit may differ.`;
     btn.textContent = "Done";
     refreshStats();
   } catch (err) {
