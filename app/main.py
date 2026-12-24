@@ -1,6 +1,6 @@
 """Fitting Room Link: a shareable virtual fitting room for small fashion sellers.
 
-A seller uploads a few product photos and gets a link to share on Instagram/WhatsApp.
+A seller uploads a few product photos and gets a link to share with customers.
 A shopper opens the link, adds one photo (with consent) and taps items to see them on.
 
 Run:  uvicorn app.main:app --port 8790     (CLOTHSY_API_KEY in env or .env; without a key it runs in mock mode)
